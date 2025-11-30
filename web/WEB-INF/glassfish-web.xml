@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE glassfish-web-app PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Servlet 3.0//EN" 
+    "http://glassfish.org/dtds/glassfish-web-app_3_0-1.dtd">
+<glassfish-web-app error-url="">
+    <context-root>/ChatApp</context-root>
+    
+    <resource-ref>
+        <res-ref-name>jdbc/ChatAppDS</res-ref-name>
+        <jndi-name>jdbc/ChatAppDS</jndi-name>
+    </resource-ref>
+    
+    <message-destination-ref>
+        <message-destination-ref-name>jms/NotificationQueue</message-destination-ref-name>
+        <jndi-name>jms/NotificationQueue</jndi-name>
+    </message-destination-ref>
+    
+    <class-loader delegate="true"/>
+</glassfish-web-app>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="ChatApp" default="war" basedir=".">
+  <property file="build.properties" />
+
+  <property name="src.dir" value="src" />
+  <property name="web.dir" value="web" />
+  <property name="build.dir" value="build" />
+  <property name="classes.dir" value="${build.dir}/classes" />
+  <property name="lib.dir" value="lib" />
+  <property name="dist.dir" value="dist" />
+  <property name="war.name" value="ChatApp.war" />
+
+  <path id="compile.classpath">
+    <fileset dir="${lib.dir}">
+      <include name="**/*.jar" />
+    </fileset>
+    <fileset dir="${glassfish.home}/glassfish/lib">
+      <include name="javaee.jar" />
+    </fileset>
+  </path>
+
+  <target name="init">
+    <mkdir dir="${build.dir}" />
+    <mkdir dir="${classes.dir}" />
+    <mkdir dir="${dist.dir}" />
+  </target>
+
+  <target name="clean">
+    <delete dir="${build.dir}" />
+    <delete dir="${dist.dir}" />
+  </target>
+
+  <target name="compile" depends="init">
+    <javac
+      srcdir="${src.dir}"
+      destdir="${classes.dir}"
+      includeantruntime="false"
+      encoding="UTF-8"
+      source="11"
+      target="11"
+      debug="true"
+    >
+      <classpath refid="compile.classpath" />
+    </javac>
+    <copy todir="${classes.dir}">
+      <fileset dir="${src.dir}">
+        <exclude name="**/*.java" />
+      </fileset>
+    </copy>
+  </target>
+
+  <target name="war" depends="compile">
+    <war destfile="${dist.dir}/${war.name}" webxml="${web.dir}/WEB-INF/web.xml">
+      <classes dir="${classes.dir}" />
+      <lib dir="${lib.dir}" />
+      <fileset dir="${web.dir}">
+        <exclude name="WEB-INF/web.xml" />
+      </fileset>
+      <metainf dir="META-INF" />
+    </war>
+    <echo message="WAR file created: ${dist.dir}/${war.name}" />
+  </target>
+
+  <target name="deploy" depends="war">
+    <exec executable="${glassfish.home}/bin/asadmin">
+      <arg value="deploy" />
+      <arg value="--force=true" />
+      <arg value="${dist.dir}/${war.name}" />
+    </exec>
+    <echo message="Application deployed to GlassFish" />
+  </target>
+
+  <target name="undeploy">
+    <exec executable="${glassfish.home}/bin/asadmin">
+      <arg value="undeploy" />
+      <arg value="ChatApp" />
+    </exec>
+    <echo message="Application undeployed from GlassFish" />
+  </target>
+
+  <target name="redeploy" depends="undeploy,deploy">
+    <echo message="Application redeployed" />
+  </target>
+
+  <target name="build" depends="clean,war">
+    <echo message="Build completed successfully" />
+  </target>
+</project>
